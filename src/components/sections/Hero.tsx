@@ -64,7 +64,7 @@ export function Hero() {
       {/* Small shade rising from the bottom only */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-[#1E1B18]/80 via-[#1E1B18]/35 to-transparent" />
 
-      <div className="relative z-10 h-full mx-auto max-w-[1600px] px-5 sm:px-10 flex flex-col justify-end">
+      <div className="relative z-10 h-full mx-auto max-w-[1600px] px-5 sm:px-10 pb-6 sm:pb-10 flex flex-col justify-end">
         {/* Supporting text sits above the wordmark */}
         <div className="hero-fade mb-6 sm:mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-6 font-sans">
           <div className="max-w-md space-y-3">
@@ -90,9 +90,9 @@ export function Hero() {
           </div>
         </div>
 
-        {/* Wordmark pinned to the very bottom edge */}
-        <h1 className="overflow-hidden">
-          <span className="hero-word serif-heading block text-[clamp(5.5rem,27vw,26rem)] leading-[0.74] font-medium tracking-[-0.04em] translate-y-[0.04em]">
+        {/* Wordmark lifted cleanly above the bottom edge */}
+        <h1 className="overflow-hidden pb-1 sm:pb-2">
+          <span className="hero-word serif-heading block text-[clamp(5rem,24vw,22rem)] leading-[0.84] font-medium tracking-[-0.03em]">
             Lumina
           </span>
         </h1>
