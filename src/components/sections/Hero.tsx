@@ -91,8 +91,8 @@ export function Hero() {
         </div>
 
         {/* Wordmark pinned to the very bottom edge */}
-        <h1 className="overflow-hidden">
-          <span className="hero-word serif-heading block text-[clamp(5.5rem,27vw,26rem)] leading-[0.74] font-medium tracking-[-0.04em] translate-y-[0.04em]">
+        <h1 className="overflow-hidden pb-[0.06em] sm:pb-[0.04em]">
+          <span className="hero-word serif-heading block text-[clamp(5.5rem,27vw,26rem)] leading-[0.88] font-medium tracking-[-0.04em]">
             Lumina
           </span>
         </h1>
