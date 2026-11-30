@@ -12,13 +12,25 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export function ServiceMenu() {
-  const { toggleService, selectedServices } = useBooking();
-  const [activeCategory, setActiveCategory] = useState(CATEGORIES[0] ?? "Hair & Color");
-  const sectionRef = useRef<HTMLElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
+const CATEGORY_IMAGES: Record<string, string> = {
+  "Hair & Color": "/images/services/hair-balayage.webp",
+  "Facials & Skin": "/images/services/facial-glow.webp",
+  "Nails & Lashes": "/images/services/nail-artistry.webp",
+};
 
-  // Line reveals
+const toNumber = (price: string) => Number(price.replace(/[^\d]/g, "")) || 0;
+
+export function ServiceMenu() {
+  const { toggleService, selectedServices, setIsDrawerOpen } = useBooking();
+  const [active, setActive] = useState(CATEGORIES[0]);
+  const [inView, setInView] = useState(false);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  const total = selectedServices.reduce((sum, s) => sum + toNumber(s.price), 0);
+  const showBar = inView && selectedServices.length > 0;
+
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>(".lines").forEach((el) => {
@@ -30,100 +42,181 @@ export function ServiceMenu() {
           scrollTrigger: { trigger: el, start: "top 88%" },
         });
       });
+
+      gsap.from(".strip", {
+        clipPath: "inset(100% 0 0 0)",
+        duration: 1.3,
+        stagger: 0.12,
+        ease: "power4.inOut",
+        scrollTrigger: { trigger: ".strips", start: "top 85%" },
+      });
+
+      ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: "top 60%",
+        end: "bottom 35%",
+        onToggle: (self) => setInView(self.isActive),
+      });
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
-  // Price list re-enters when the category changes
   useEffect(() => {
-    if (!listRef.current) return;
-    gsap.fromTo(
-      listRef.current.children,
-      { opacity: 0, y: 24 },
-      { opacity: 1, y: 0, duration: 0.7, stagger: 0.06, ease: "power3.out" }
-    );
-  }, [activeCategory]);
+    if (!barRef.current) return;
+    gsap.to(barRef.current, {
+      y: showBar ? 0 : 140,
+      opacity: showBar ? 1 : 0,
+      duration: 0.6,
+      ease: showBar ? "power4.out" : "power3.in",
+    });
+  }, [showBar]);
 
   return (
     <section ref={sectionRef} id="services" className="bg-[#1E1B18] text-[#FAF7F2] py-28 md:py-44">
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-10">
-        <div className="grid lg:grid-cols-12 gap-10 mb-16 md:mb-24">
-          <h2 className="lg:col-span-7 serif-heading text-[clamp(3rem,9vw,8rem)] leading-[0.95] tracking-tight">
+      <div className="mx-auto max-w-[1600px] px-5 sm:px-10">
+        <div className="grid lg:grid-cols-12 gap-10 mb-14 md:mb-20">
+          <h2 className="lg:col-span-8 serif-heading text-[clamp(3.5rem,12vw,11rem)] leading-[0.88] tracking-tight">
             <Lines lines={["The menu"]} />
           </h2>
-          <p className="lg:col-span-4 lg:col-start-9 self-end font-sans text-sm leading-relaxed font-light text-[#FAF7F2]/60">
-            Tap the treatments you want. We&apos;ll turn them into a single WhatsApp request for the right time slot.
+          <p className="lg:col-span-3 lg:col-start-10 self-end font-sans text-sm leading-relaxed font-light text-[#FAF7F2]/60">
+            Open a category, then tap the treatments you want. We&apos;ll turn them into one WhatsApp request.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-x-10 gap-y-3 mb-12 md:mb-16">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`serif-heading text-2xl md:text-4xl transition-colors duration-500 cursor-pointer ${
-                activeCategory === cat
-                  ? "text-[#FAF7F2] italic"
-                  : "text-[#FAF7F2]/30 hover:text-[#FAF7F2]/70"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+        {/* Expanding strips: one per category */}
+        <div className="strips flex flex-col lg:flex-row gap-2 lg:h-[80vh] lg:min-h-[600px]">
+          {CATEGORIES.map((cat) => {
+            const isOpen = active === cat;
+            const services = SERVICES.filter((s) => s.category === cat);
+            const pickedHere = selectedServices.filter((s) => s.category === cat).length;
 
-        <ul ref={listRef} className="border-t border-[#FAF7F2]/15">
-          {SERVICES.filter((s) => s.category === activeCategory).map((service) => {
-            const isSelected = selectedServices.some((s) => s.id === service.id);
             return (
-              <li key={service.id} className="border-b border-[#FAF7F2]/15">
+              <div
+                key={cat}
+                className={`strip relative overflow-hidden bg-[#2a2622] transition-[flex-grow,min-height] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] lg:min-h-0 ${
+                  isOpen ? "min-h-[38rem] lg:flex-[6]" : "min-h-[5.5rem] lg:flex-[1]"
+                }`}
+              >
+                {/* Image */}
+                <div
+                  aria-hidden="true"
+                  className={`absolute inset-0 bg-cover bg-center transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    isOpen ? "scale-100" : "scale-125"
+                  }`}
+                  style={{ backgroundImage: `url('${CATEGORY_IMAGES[cat]}')` }}
+                />
+                <div
+                  aria-hidden="true"
+                  className={`absolute inset-0 transition-opacity duration-700 ${
+                    isOpen
+                      ? "opacity-100 bg-gradient-to-t from-[#1E1B18]/90 via-[#1E1B18]/45 to-[#1E1B18]/10"
+                      : "opacity-100 bg-[#1E1B18]/60"
+                  }`}
+                />
+
+                {/* Collapsed face */}
                 <button
-                  onClick={() => toggleService(service)}
-                  aria-pressed={isSelected}
-                  className="group w-full text-left py-7 md:py-9 grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_auto] items-center gap-x-6 md:gap-x-12 gap-y-2 cursor-pointer"
+                  onClick={() => setActive(cat)}
+                  aria-expanded={isOpen}
+                  aria-label={`Open ${cat}`}
+                  tabIndex={isOpen ? -1 : 0}
+                  className={`absolute inset-0 z-20 flex items-center justify-between lg:flex-col-reverse lg:items-center lg:justify-between px-5 py-4 lg:px-0 lg:py-8 transition-opacity duration-500 cursor-pointer ${
+                    isOpen ? "opacity-0 pointer-events-none" : "opacity-100 delay-300 hover:bg-[#1E1B18]/20"
+                  }`}
                 >
-                  <span className="block">
-                    <span
-                      className={`serif-heading block text-3xl md:text-5xl leading-tight transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-3 ${
-                        isSelected ? "text-[#B88A68] italic" : ""
-                      }`}
-                    >
-                      {service.name}
-                    </span>
-                    <span className="mt-2 block max-w-xl font-sans text-sm font-light leading-relaxed text-[#FAF7F2]/55">
-                      {service.description}
-                    </span>
+                  <span className="serif-heading text-2xl lg:text-3xl lg:[writing-mode:vertical-rl] lg:rotate-180 whitespace-nowrap">
+                    {cat}
                   </span>
-
-                  <span className="hidden md:block text-right font-sans">
-                    <span className="block serif-heading text-2xl text-[#FAF7F2]">
-                      {service.price}
-                    </span>
-                    <span className="block text-xs text-[#FAF7F2]/50 mt-1">
-                      {service.duration}
-                    </span>
-                  </span>
-
                   <span
-                    className={`row-span-1 md:row-auto inline-flex h-12 w-12 items-center justify-center rounded-full border transition-all duration-500 ${
-                      isSelected
-                        ? "bg-[#B88A68] border-[#B88A68] text-[#1E1B18]"
-                        : "border-[#FAF7F2]/30 text-[#FAF7F2] group-hover:bg-[#FAF7F2] group-hover:text-[#1E1B18]"
+                    className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 font-sans text-xs tabular-nums ${
+                      pickedHere > 0 ? "bg-[#B88A68] text-[#1E1B18]" : "border border-[#FAF7F2]/40"
                     }`}
                   >
-                    {isSelected ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
-                  </span>
-
-                  <span className="md:hidden col-span-2 flex items-baseline gap-3 font-sans">
-                    <span className="serif-heading text-xl">{service.price}</span>
-                    <span className="text-xs text-[#FAF7F2]/50">{service.duration}</span>
+                    {pickedHere > 0 ? pickedHere : services.length}
                   </span>
                 </button>
-              </li>
+
+                {/* Open face */}
+                <div
+                  className={`absolute inset-0 z-10 flex flex-col justify-between p-6 md:p-10 transition-opacity duration-700 ${
+                    isOpen ? "opacity-100 delay-500" : "opacity-0 pointer-events-none"
+                  }`}
+                >
+                  <h3 className="serif-heading text-4xl md:text-6xl leading-none tracking-tight lg:min-w-[520px]">
+                    {cat}
+                  </h3>
+
+                  <ul className="lg:min-w-[520px] border-t border-[#FAF7F2]/30">
+                    {services.map((service) => {
+                      const isSelected = selectedServices.some((s) => s.id === service.id);
+                      return (
+                        <li key={service.id} className="border-b border-[#FAF7F2]/30">
+                          <button
+                            onClick={() => toggleService(service)}
+                            aria-pressed={isSelected}
+                            tabIndex={isOpen ? 0 : -1}
+                            className="group w-full text-left py-4 md:py-5 flex items-center gap-4 md:gap-6 cursor-pointer"
+                          >
+                            <span className="flex-1 min-w-0">
+                              <span
+                                className={`serif-heading block text-xl md:text-3xl leading-tight transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2 ${
+                                  isSelected ? "text-[#B88A68] italic" : ""
+                                }`}
+                              >
+                                {service.name}
+                              </span>
+                              <span className="mt-1 block font-sans text-xs md:text-sm font-light leading-relaxed text-[#FAF7F2]/70 max-w-md">
+                                {service.description}
+                              </span>
+                            </span>
+
+                            <span className="text-right font-sans shrink-0">
+                              <span className="block serif-heading text-lg md:text-2xl whitespace-nowrap">
+                                {service.price}
+                              </span>
+                              <span className="block text-xs text-[#FAF7F2]/60 mt-0.5">{service.duration}</span>
+                            </span>
+
+                            <span
+                              className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-all duration-500 ${
+                                isSelected
+                                  ? "bg-[#B88A68] border-[#B88A68] text-[#1E1B18]"
+                                  : "border-[#FAF7F2]/40 group-hover:bg-[#FAF7F2] group-hover:text-[#1E1B18]"
+                              }`}
+                            >
+                              {isSelected ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
             );
           })}
-        </ul>
+        </div>
+      </div>
+
+      {/* Selection bar: appears while you are on the menu */}
+      <div
+        ref={barRef}
+        style={{ transform: "translateY(140px)", opacity: 0 }}
+        className={`fixed bottom-5 inset-x-0 z-30 flex justify-center px-4 ${showBar ? "" : "pointer-events-none"}`}
+      >
+        <div className="flex items-center gap-5 sm:gap-8 rounded-full bg-[#FAF7F2] text-[#1E1B18] py-2 pl-6 pr-2 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] font-sans text-sm">
+          <span className="tabular-nums">
+            {selectedServices.length} selected
+            <span className="text-[#1E1B18]/50"> · about Rs. {total.toLocaleString("en-US")}</span>
+          </span>
+          <button
+            onClick={() => setIsDrawerOpen(true)}
+            className="cursor-pointer rounded-full bg-[#1E1B18] px-6 py-3 font-medium text-[#FAF7F2] hover:bg-[#B88A68] transition-colors duration-500"
+          >
+            Review request
+          </button>
+        </div>
       </div>
     </section>
   );

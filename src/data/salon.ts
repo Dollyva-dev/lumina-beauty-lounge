@@ -11,7 +11,6 @@ export const SALON_INFO = {
 
 export const CATEGORIES = [
   "Hair & Color",
-  "Bridal & Dressing",
   "Facials & Skin",
   "Nails & Lashes"
 ];
@@ -21,10 +20,6 @@ export const SERVICES: Service[] = [
   { id: "h1", name: "Balayage & Hair Contour", duration: "180 mins", price: "Rs. 24,000", category: "Hair & Color", description: "Seamless, hand-painted balayage custom-tailored to your hair type." },
   { id: "h2", name: "Keratin Smooth Treatment", duration: "150 mins", price: "Rs. 18,500", category: "Hair & Color", description: "Anti-frizz hair straightening & protein repair treatment." },
   { id: "h3", name: "Designer Haircut & Styling", duration: "60 mins", price: "Rs. 6,500", category: "Hair & Color", description: "Transformative haircut with signature blow-dry finish." },
-  
-  // Bridal
-  { id: "b1", name: "Engagement Dressing & Glam", duration: "120 mins", price: "Rs. 35,000", category: "Bridal & Dressing", description: "Makeover, hairstyling, and saree/lehenga draping for your special day." },
-  { id: "b2", name: "Pre-Bridal Luxury Package", duration: "180 mins", price: "Rs. 28,000", category: "Bridal & Dressing", description: "Deep cleansing facial, bridal wax, manicure, and pedicure package." },
   
   // Facials & Skin
   { id: "s1", name: "Golden Glow Luxury Facial", duration: "75 mins", price: "Rs. 9,500", category: "Facials & Skin", description: "Anti-aging facial with deep exfoliation & hydration." },
