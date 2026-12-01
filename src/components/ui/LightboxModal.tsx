@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { GalleryItem } from "@/types/salon";
 
@@ -61,10 +62,15 @@ export function LightboxModal({
       )}
 
       <div className="max-w-4xl max-h-[85vh] flex flex-col items-center">
-        <div
-          className="w-[85vw] max-w-[700px] h-[65vh] bg-contain bg-center bg-no-repeat"
-          style={{ backgroundImage: `url('${current.src}')` }}
-        />
+        <div className="relative w-[85vw] max-w-[700px] h-[65vh]">
+          <Image
+            src={current.src}
+            alt={current.alt}
+            fill
+            sizes="(max-width: 768px) 85vw, 700px"
+            className="object-contain"
+          />
+        </div>
         <div className="mt-4 text-center font-sans">
           <p className="text-sm text-[#FAF7F2]">{current.alt}</p>
           <span className="text-xs text-[#B88A68] uppercase tracking-wider">{current.category}</span>

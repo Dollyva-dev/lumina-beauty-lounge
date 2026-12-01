@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Check, Plus } from "lucide-react";
@@ -119,11 +120,18 @@ export function ServiceMenu() {
                 {/* Image */}
                 <div
                   aria-hidden="true"
-                  className={`absolute inset-0 bg-cover bg-center transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  className={`absolute inset-0 transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     isOpen ? "scale-100" : "scale-125"
                   }`}
-                  style={{ backgroundImage: `url('${CATEGORY_IMAGES[cat]}')` }}
-                />
+                >
+                  <Image
+                    src={CATEGORY_IMAGES[cat]}
+                    alt=""
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 55vw"
+                    className="object-cover object-center"
+                  />
+                </div>
                 <div
                   aria-hidden="true"
                   className={`absolute inset-0 transition-opacity duration-700 ${
