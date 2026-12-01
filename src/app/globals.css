@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif), Georgia, serif;
+}
+
 @layer base {
   :root {
     --color-alabaster: #FAF7F2;
@@ -33,6 +38,11 @@
 
   .text-glow {
     text-shadow: 0 0 10px rgba(184, 138, 104, 0.2);
+  }
+
+  .line {
+    display: block;
+    transform-origin: bottom left;
   }
 }
 

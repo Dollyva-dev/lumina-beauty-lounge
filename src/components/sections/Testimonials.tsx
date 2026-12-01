@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Star } from "lucide-react";
 import { TESTIMONIALS } from "@/data/salon";
+import { Lines } from "@/components/ui/Lines";
 
 const underline =
   "relative after:absolute after:left-0 after:-bottom-1 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:origin-left hover:after:scale-x-100";
@@ -31,7 +32,14 @@ export function Testimonials() {
   return (
     <section id="testimonials" className="bg-[#F1EBE1] py-28 md:py-44">
       <div className="mx-auto max-w-[1100px] px-5 sm:px-10">
-        <h2 className="sr-only">What clients say</h2>
+        <div className="mb-14 md:mb-18 text-center mx-auto">
+          <span className="block text-[11px] uppercase tracking-widest font-bold text-[#B88A68] mb-3">
+            Client Words
+          </span>
+          <h2 className="serif-heading text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[1.08] tracking-tight text-[#1E1B18] md:whitespace-nowrap">
+            <Lines lines={["Voices from the lounge"]} />
+          </h2>
+        </div>
         {current && (
           <div ref={quoteRef} className="min-h-[340px] md:min-h-[420px]">
             <div className="flex gap-1 mb-8" aria-label={`${current.rating} out of 5 stars`}>

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { MessageSquare } from "lucide-react";
+import { Plus } from "lucide-react";
 import { BRIDAL_PACKAGES } from "@/data/salon";
 import { getBridalInquiryLink } from "@/lib/whatsapp";
 import { Lines } from "@/components/ui/Lines";
@@ -12,11 +12,10 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-// One photo per tier. Same placeholder for now: swap each path later.
-const PLACEHOLDER = "/images/services/bridal-dressing.webp";
-const TIER_IMAGES: Record<string, string> = Object.fromEntries(
-  BRIDAL_PACKAGES.map((p) => [p.id, PLACEHOLDER])
-);
+const TIER_IMAGES: Record<string, string> = {
+  bp1: "/images/services/bridal-dressing.webp",
+  bp2: "/images/gallery/bridal-02.webp",
+};
 
 const toNumber = (price: string) => Number(price.replace(/[^\d]/g, "")) || 0;
 const formatPrice = (n: number) => `Rs. ${Math.round(n).toLocaleString("en-US")}`;
@@ -58,21 +57,23 @@ export function BridalPackages() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>(".lines").forEach((el) => {
-        gsap.from(el.querySelectorAll(".line"), {
-          yPercent: 110,
-          duration: 1.1,
-          stagger: 0.1,
-          ease: "power4.out",
-          scrollTrigger: { trigger: el, start: "top 88%" },
-        });
+        gsap.fromTo(
+          el.querySelectorAll(".line"),
+          { yPercent: 110, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 1.1,
+            stagger: 0.1,
+            ease: "power4.out",
+            scrollTrigger: { trigger: el, start: "top 92%", once: true },
+          }
+        );
       });
-
-      if (listRef.current) gsap.set(listRef.current.children, { opacity: 0 });
-      if (priceRef.current) priceRef.current.textContent = formatPrice(0);
 
       ScrollTrigger.create({
         trigger: sectionRef.current,
-        start: "top 55%",
+        start: "top 80%",
         once: true,
         onEnter: () => {
           started.current = true;
@@ -82,7 +83,6 @@ export function BridalPackages() {
     }, sectionRef);
 
     return () => ctx.revert();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Switching tiers: circle of the new photo opens, price counts up, list re-enters
@@ -100,7 +100,6 @@ export function BridalPackages() {
       );
     }
     if (started.current) playDetails(active);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
   const choose = (i: number) => {
@@ -136,7 +135,7 @@ export function BridalPackages() {
       <div className="relative z-10 mx-auto w-full max-w-[1600px] px-5 sm:px-10 flex flex-col justify-between gap-16">
         {/* Top: heading */}
         <div className="grid lg:grid-cols-12 gap-8">
-          <h2 className="lg:col-span-8 serif-heading text-[clamp(4rem,14vw,13rem)] leading-[0.85] tracking-tight">
+          <h2 className="lg:col-span-8 serif-heading text-[clamp(2.75rem,8vw,6.5rem)] leading-[1.08] tracking-tight text-[#FAF7F2]">
             <Lines lines={["Bridal"]} />
           </h2>
           <p className="lg:col-span-3 lg:col-start-10 self-end font-sans text-sm leading-relaxed font-light text-[#FAF7F2]/80">
@@ -212,14 +211,35 @@ export function BridalPackages() {
               ))}
             </ul>
 
-            <a
-              href={getBridalInquiryLink(pkg.name)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex items-center gap-3 rounded-full bg-[#FAF7F2] px-7 py-3.5 font-sans text-sm font-medium text-[#1E1B18] hover:bg-[#B88A68] transition-colors duration-500`}
-            >
-              <MessageSquare className="w-4 h-4" /> Ask about this tier
-            </a>
+            <div className="flex justify-center lg:justify-start">
+              <a
+                href={getBridalInquiryLink(pkg.name)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative overflow-hidden inline-flex items-center justify-between gap-4 rounded-full bg-[#FAF7F2] pl-6 pr-2.5 py-2.5 font-sans text-sm font-medium text-[#1E1B18] min-w-[230px]"
+              >
+                {/* Radial bronze fill expanding smoothly from the + badge */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-2.5 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full bg-[#B88A68] scale-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[18]"
+                />
+
+                <span className="relative z-10 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-[#FAF7F2] group-hover:tracking-[0.02em]">
+                  Ask about this tier
+                </span>
+
+                {/* Circular + badge that inverts and rotates 90° on hover */}
+                <span
+                  aria-hidden="true"
+                  className="relative z-10 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1E1B18] text-[#FAF7F2] transition-colors duration-500 group-hover:bg-[#FAF7F2] group-hover:text-[#1E1B18]"
+                >
+                  <Plus
+                    className="w-4 h-4 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-90"
+                    strokeWidth={1.75}
+                  />
+                </span>
+              </a>
+            </div>
           </div>
         </div>
       </div>

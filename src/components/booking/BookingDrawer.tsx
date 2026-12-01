@@ -1,7 +1,8 @@
 "use client";
 
 import { useBooking } from "@/context/BookingContext";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { X, Calendar, Clock, Trash2, Send } from "lucide-react";
 import { getWhatsAppBookingLink } from "@/lib/whatsapp";
 import confetti from "canvas-confetti";
@@ -11,7 +12,111 @@ export default function BookingDrawer() {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
 
-  if (!isDrawerOpen) return null;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const hasMountedRef = useRef(false);
+
+  // Set initial hidden state and Escape key handler
+  useEffect(() => {
+    if (rootRef.current && backdropRef.current && panelRef.current) {
+      gsap.set(rootRef.current, { visibility: "hidden" });
+      gsap.set(backdropRef.current, { opacity: 0 });
+      gsap.set(panelRef.current, {
+        xPercent: 100,
+        borderTopLeftRadius: "40px",
+        borderBottomLeftRadius: "40px",
+      });
+    }
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [setIsDrawerOpen]);
+
+  // Open & close GSAP animation
+  useEffect(() => {
+    const root = rootRef.current;
+    const backdrop = backdropRef.current;
+    const panel = panelRef.current;
+    if (!root || !backdrop || !panel) return;
+
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      if (!isDrawerOpen) return;
+    }
+
+    const items = panel.querySelectorAll(".drawer-stagger");
+
+    if (isDrawerOpen) {
+      document.body.style.overflow = "hidden";
+      gsap.set(root, { visibility: "visible" });
+
+      gsap
+        .timeline({ overwrite: "auto" })
+        .to(backdrop, {
+          opacity: 1,
+          duration: 0.45,
+          ease: "power2.out",
+        })
+        .to(
+          panel,
+          {
+            xPercent: 0,
+            duration: 0.7,
+            ease: "power4.out",
+          },
+          0
+        )
+        .to(
+          panel,
+          {
+            borderTopLeftRadius: "0px",
+            borderBottomLeftRadius: "0px",
+            duration: 0.5,
+            ease: "power2.out",
+          },
+          0.2
+        )
+        .fromTo(
+          items,
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, stagger: 0.045, ease: "power3.out" },
+          0.25
+        );
+    } else {
+      document.body.style.overflow = "";
+
+      gsap
+        .timeline({
+          overwrite: "auto",
+          onComplete: () => {
+            gsap.set(root, { visibility: "hidden" });
+          },
+        })
+        .to(panel, {
+          xPercent: 100,
+          borderTopLeftRadius: "40px",
+          borderBottomLeftRadius: "40px",
+          duration: 0.55,
+          ease: "power4.inOut",
+        })
+        .to(
+          backdrop,
+          {
+            opacity: 0,
+            duration: 0.4,
+            ease: "power2.inOut",
+          },
+          0.08
+        );
+    }
+  }, [isDrawerOpen]);
 
   const totalCost = selectedServices.reduce((acc, curr) => {
     const val = parseInt(curr.price.replace(/[^\d]/g, ""), 10);
@@ -36,40 +141,66 @@ export default function BookingDrawer() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden font-sans">
-      <div className="absolute inset-0 bg-[#1E1B18]/45 backdrop-blur-sm transition-opacity" onClick={() => setIsDrawerOpen(false)} />
+    <div
+      ref={rootRef}
+      aria-hidden={!isDrawerOpen}
+      className={`fixed inset-0 z-50 overflow-hidden font-sans ${
+        isDrawerOpen ? "pointer-events-auto" : "pointer-events-none"
+      }`}
+    >
+      <div
+        ref={backdropRef}
+        className="absolute inset-0 bg-[#1E1B18]/45 backdrop-blur-sm"
+        onClick={() => setIsDrawerOpen(false)}
+      />
 
       <div className="absolute inset-y-0 right-0 max-w-full flex">
-        <div className="w-screen max-w-md bg-[#FAF7F2] shadow-2xl flex flex-col h-full border-l border-[#B88A68]/15">
-          <div className="px-6 py-5 border-b border-[#B88A68]/10 flex justify-between items-center bg-[#F1EBE1]">
+        <div
+          ref={panelRef}
+          className="w-screen max-w-md bg-[#FAF7F2] shadow-2xl flex flex-col h-full border-l border-[#B88A68]/15 overflow-hidden"
+        >
+          <div className="drawer-stagger px-6 py-5 border-b border-[#B88A68]/10 flex justify-between items-center bg-[#F1EBE1]">
             <h2 className="serif-heading text-xl font-medium tracking-wide">Selected Services</h2>
-            <button onClick={() => setIsDrawerOpen(false)} className="p-2 hover:bg-[#1E1B18]/5 rounded-full"><X className="w-5 h-5" /></button>
+            <button
+              onClick={() => setIsDrawerOpen(false)}
+              aria-label="Close vanity drawer"
+              className="p-2 hover:bg-[#1E1B18]/5 rounded-full transition-transform duration-300 hover:rotate-90 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+          <div data-lenis-prevent="" className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
             {selectedServices.length === 0 ? (
-              <div className="h-4/5 flex flex-col items-center justify-center text-center space-y-3">
+              <div className="drawer-stagger h-4/5 flex flex-col items-center justify-center text-center space-y-3">
                 <p className="serif-heading text-lg text-[#1E1B18]/70">No services added yet</p>
                 <p className="text-xs text-[#B88A68] max-w-xs leading-relaxed">
                   Browse our interactive treatments and tap the add button to plan your booking.
                 </p>
-                <button 
-                  onClick={() => setIsDrawerOpen(false)} 
-                  className="mt-2 text-xs font-semibold tracking-wider uppercase border-b border-[#B88A68] pb-1 text-[#B88A68] hover:text-[#1E1B18] transition-colors"
+                <button
+                  onClick={() => setIsDrawerOpen(false)}
+                  className="mt-2 text-xs font-semibold tracking-wider uppercase border-b border-[#B88A68] pb-1 text-[#B88A68] hover:text-[#1E1B18] transition-colors cursor-pointer"
                 >
                   view treatments
                 </button>
               </div>
             ) : (
               selectedServices.map((service) => (
-                <div key={service.id} className="flex justify-between items-start border-b border-[#B88A68]/5 pb-4">
+                <div
+                  key={service.id}
+                  className="drawer-stagger flex justify-between items-start border-b border-[#B88A68]/5 pb-4"
+                >
                   <div>
                     <h4 className="font-medium text-sm text-[#1E1B18]">{service.name}</h4>
                     <p className="text-[11px] text-[#B88A68]/80 mt-0.5">{service.duration} • {service.category}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-semibold text-sm">{service.price}</span>
-                    <button onClick={() => toggleService(service)} className="text-[#1E1B18]/50 hover:text-red-500 transition-colors">
+                    <button
+                      onClick={() => toggleService(service)}
+                      aria-label={`Remove ${service.name}`}
+                      className="text-[#1E1B18]/50 hover:text-red-500 transition-colors cursor-pointer"
+                    >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -79,7 +210,7 @@ export default function BookingDrawer() {
           </div>
 
           {selectedServices.length > 0 && (
-            <div className="p-6 bg-[#F1EBE1] border-t border-[#B88A68]/15 space-y-4">
+            <div className="drawer-stagger p-6 bg-[#F1EBE1] border-t border-[#B88A68]/15 space-y-4">
               <div className="flex justify-between items-center text-sm">
                 <span className="font-medium tracking-wide text-xs uppercase">Est. Base Total</span>
                 <span className="serif-heading text-lg font-bold text-[#B88A68]">Rs. {totalCost.toLocaleString()}</span>
