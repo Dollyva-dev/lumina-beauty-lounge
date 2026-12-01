@@ -60,4 +60,8 @@ export const BRIDAL_PACKAGES: BridalPackage[] = [
 export const TESTIMONIALS: Testimonial[] = [
   { id: "1", name: "Anjali S.", role: "Bride", text: "The team made my wedding day incredible. The makeup looked luminous all night, and the bridal dressing suite was beautiful.", rating: 5 },
   { id: "2", name: "Nisha R.", role: "Regular Client", text: "Best balayage in the city! Staff is so polite, and the place has the most relaxing atmosphere. Worth every Rupee.", rating: 5 },
+  { id: "3", name: "Dilini P.", role: "Kandyan Bride", text: "My Kandyan draping and floral hair stayed flawless from the Poruwa ceremony right through the evening. The calmest bridal team in Colombo.", rating: 5 },
+  { id: "4", name: "Shenali W.", role: "Skin Therapy Client", text: "The Golden Glow facial left my skin visibly brighter for weeks with zero redness. It genuinely feels like stepping into a private sanctuary.", rating: 5 },
+  { id: "5", name: "Kavindya M.", role: "Hair Care Client", text: "I struggled with Colombo humidity for years until my keratin treatment here. My hair feels weightless, silky, and effortless every morning.", rating: 5 },
+  { id: "6", name: "Tharushi D.", role: "Nails & Lashes Client", text: "The hybrid lash extensions look completely natural and my gel manicure lasted over three weeks without a single chip. Spotless and serene.", rating: 5 },
 ];

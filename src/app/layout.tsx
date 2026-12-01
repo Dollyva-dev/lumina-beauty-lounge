@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { Bodoni_Moda, Jost } from "next/font/google";
 import "./globals.css";
 import { BookingProvider } from "@/context/BookingContext";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 
-const playfair = Playfair_Display({
+const bodoni = Bodoni_Moda({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-serif",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const jost = Jost({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-sans",
 });
 
@@ -25,8 +27,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${playfair.variable} ${jakarta.variable} scroll-smooth`}>
-      <body className="antialiased bg-[#FAF7F2] text-[#1E1B18]">
+    <html lang="en" className={`${bodoni.variable} ${jost.variable}`}>
+      <body className="antialiased bg-[#FAF7F2] text-[#1E1B18] font-sans">
         <BookingProvider>
           <SmoothScrollProvider>
             {children}

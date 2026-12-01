@@ -29,15 +29,28 @@ export function BeforeAfterSlider({
     setSliderPosition(position);
   }, []);
 
-  const handlePointerDown = () => {
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     isDragging.current = true;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unsupported
+    }
+    handleMove(e.clientX);
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     isDragging.current = false;
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore
+    }
   };
 
-  const handlePointerMove = (e: React.PointerEvent) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDragging.current) return;
     handleMove(e.clientX);
   };
@@ -47,9 +60,9 @@ export function BeforeAfterSlider({
       ref={containerRef}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      onPointerLeave={handlePointerUp}
+      onPointerCancel={handlePointerUp}
       onPointerMove={handlePointerMove}
-      className={`relative select-none overflow-hidden rounded-2xl cursor-ew-resize ${className}`}
+      className={`relative select-none touch-none overflow-hidden rounded-2xl cursor-ew-resize ${className}`}
     >
       {/* After image (Background) */}
       <div
@@ -77,7 +90,7 @@ export function BeforeAfterSlider({
         className="absolute inset-y-0 w-0.5 bg-[#FAF7F2] shadow-[0_0_12px_rgba(0,0,0,0.5)] z-20"
         style={{ left: `${sliderPosition}%` }}
       >
-        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-[#FAF7F2] border-2 border-[#B88A68] flex items-center justify-center text-[10px] text-[#1E1B18] font-bold shadow-md">
+        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 md:w-8 md:h-8 rounded-full bg-[#FAF7F2] border-2 border-[#B88A68] flex items-center justify-center text-xs md:text-[10px] text-[#1E1B18] font-bold shadow-md">
           ↔
         </div>
       </div>

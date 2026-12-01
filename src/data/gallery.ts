@@ -37,6 +37,18 @@ export const galleryItems: GalleryItem[] = [
     alt: "Luxury gel manicure with gold foil accents",
     category: "Nails",
   },
+  {
+    id: "g7",
+    src: "/images/services/lash-extensions.webp",
+    alt: "Voluminous hybrid lash extensions",
+    category: "Nails",
+  },
+  {
+    id: "g8",
+    src: "/images/services/oxy-infusion.webp",
+    alt: "Oxy-infusion deep hydration therapy",
+    category: "Skin",
+  },
 ];
 
 export const transformationPair = {

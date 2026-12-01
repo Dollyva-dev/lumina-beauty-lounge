@@ -38,15 +38,20 @@ export function LookbookGallery() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>(".lines").forEach((el) => {
-        gsap.from(el.querySelectorAll(".line"), {
-          yPercent: 110,
-          duration: 1.1,
-          stagger: 0.1,
-          ease: "power4.out",
-          scrollTrigger: { trigger: el, start: "top 88%" },
-        });
+        gsap.fromTo(
+          el.querySelectorAll(".line"),
+          { yPercent: 110, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 1.1,
+            stagger: 0.1,
+            ease: "power4.out",
+            scrollTrigger: { trigger: el, start: "top 92%", once: true },
+          }
+        );
       });
-    });
+    }, sectionRef);
     return () => ctx.revert();
   }, []);
 
@@ -103,7 +108,7 @@ export function LookbookGallery() {
   const showCursor = () => gsap.to(cursorRef.current, { scale: 1, duration: 0.4, ease: "power3.out", overwrite: "auto" });
   const hideCursor = () => gsap.to(cursorRef.current, { scale: 0, duration: 0.3, ease: "power3.in", overwrite: "auto" });
 
-  const renderItem = (item: (typeof galleryItems)[number], idx: number) => (
+  const renderItem = (item: (typeof galleryItems)[number], idx: number, uniform = false) => (
     <figure key={item.id} className="g-item">
       <button
         onClick={() => setLightboxIndex(idx)}
@@ -112,7 +117,7 @@ export function LookbookGallery() {
         aria-label={`Open ${item.alt}`}
         className="group block w-full text-left cursor-pointer"
       >
-        <div className={`relative overflow-hidden bg-[#F1EBE1] ${ASPECTS[idx % ASPECTS.length]}`}>
+        <div className={`relative overflow-hidden bg-[#F1EBE1] ${uniform ? "aspect-[4/5]" : ASPECTS[idx % ASPECTS.length]}`}>
           <div
             className="absolute inset-0 bg-cover bg-center saturate-[0.8] transition-all duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:saturate-100"
             style={{ backgroundImage: `url('${item.src}')` }}
@@ -128,10 +133,10 @@ export function LookbookGallery() {
 
   return (
     <>
-      <section id="gallery" className="bg-[#FAF7F2] pt-28 md:pt-44 pb-28 md:pb-52 border-t border-[#B88A68]/15">
+      <section ref={sectionRef} id="gallery" className="bg-[#FAF7F2] pt-28 md:pt-44 pb-28 md:pb-52 border-t border-[#B88A68]/15">
         <div className="mx-auto max-w-[1500px] px-5 sm:px-10">
           <div className="grid lg:grid-cols-12 gap-10 mb-14 md:mb-20">
-            <h2 className="lg:col-span-8 serif-heading text-[clamp(3.5rem,12vw,11rem)] leading-[0.88] tracking-tight">
+            <h2 className="lg:col-span-8 serif-heading text-[clamp(2.75rem,7vw,5.5rem)] leading-[1.08] tracking-tight text-[#1E1B18]">
               <Lines lines={["Lookbook", "& artistry"]} />
             </h2>
             <p className="lg:col-span-3 lg:col-start-10 self-end font-sans text-sm leading-relaxed font-light text-[#1E1B18]/70">
@@ -162,9 +167,9 @@ export function LookbookGallery() {
 
           {/* The wall */}
           <div ref={wallRef} key={activeFilter}>
-            {/* Mobile and tablet: simple two-column wall */}
+            {/* Mobile and tablet: uniform two-column wall */}
             <div className="lg:hidden grid grid-cols-2 gap-x-3 gap-y-8 items-start">
-              {filtered.map((item, idx) => renderItem(item, idx))}
+              {filtered.map((item, idx) => renderItem(item, idx, true))}
             </div>
 
             {/* Desktop: three columns drifting at different speeds */}

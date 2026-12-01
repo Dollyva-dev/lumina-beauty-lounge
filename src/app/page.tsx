@@ -8,7 +8,6 @@ import Testimonials from "@/components/sections/Testimonials";
 import LocationContact from "@/components/sections/LocationContact";
 import Footer from "@/components/layout/Footer";
 import BookingDrawer from "@/components/booking/BookingDrawer";
-import MobileActionBar from "@/components/layout/MobileActionBar";
 
 export default function Home() {
   return (
@@ -25,7 +24,6 @@ export default function Home() {
       </main>
       <Footer />
       <BookingDrawer />
-      <MobileActionBar />
     </>
   );
 }

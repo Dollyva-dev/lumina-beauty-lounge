@@ -22,14 +22,39 @@ const toNumber = (price: string) => Number(price.replace(/[^\d]/g, "")) || 0;
 
 export function ServiceMenu() {
   const { toggleService, selectedServices, setIsDrawerOpen } = useBooking();
-  const [active, setActive] = useState(CATEGORIES[0]);
-  const [inView, setInView] = useState(false);
+  const [openMobile, setOpenMobile] = useState<string[]>([CATEGORIES[0]]);
+  const [activeDesktop, setActiveDesktop] = useState(CATEGORIES[0]);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    const checkDesktop = () => setIsDesktop(window.innerWidth >= 1024);
+    checkDesktop();
+    window.addEventListener("resize", checkDesktop);
+    return () => window.removeEventListener("resize", checkDesktop);
+  }, []);
+
+  const handleCategoryClick = (cat: string) => {
+    if (isDesktop) {
+      setActiveDesktop(cat);
+    } else {
+      // On mobile, expand the clicked category without closing earlier ones
+      setOpenMobile((prev) => (prev.includes(cat) ? prev : [...prev, cat]));
+      setTimeout(() => ScrollTrigger.refresh(), 950);
+    }
+  };
+
+  const handleHeaderClick = (cat: string) => {
+    if (!isDesktop) {
+      setOpenMobile((prev) => prev.filter((c) => c !== cat));
+      setTimeout(() => ScrollTrigger.refresh(), 950);
+    }
+  };
+
   const total = selectedServices.reduce((sum, s) => sum + toNumber(s.price), 0);
-  const showBar = inView && selectedServices.length > 0;
+  const showBar = selectedServices.length > 0;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -49,13 +74,6 @@ export function ServiceMenu() {
         stagger: 0.12,
         ease: "power4.inOut",
         scrollTrigger: { trigger: ".strips", start: "top 85%" },
-      });
-
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: "top 60%",
-        end: "bottom 35%",
-        onToggle: (self) => setInView(self.isActive),
       });
     }, sectionRef);
 
@@ -87,7 +105,7 @@ export function ServiceMenu() {
         {/* Expanding strips: one per category */}
         <div className="strips flex flex-col lg:flex-row gap-2 lg:h-[80vh] lg:min-h-[600px]">
           {CATEGORIES.map((cat) => {
-            const isOpen = active === cat;
+            const isOpen = isDesktop ? activeDesktop === cat : openMobile.includes(cat);
             const services = SERVICES.filter((s) => s.category === cat);
             const pickedHere = selectedServices.filter((s) => s.category === cat).length;
 
@@ -117,7 +135,7 @@ export function ServiceMenu() {
 
                 {/* Collapsed face */}
                 <button
-                  onClick={() => setActive(cat)}
+                  onClick={() => handleCategoryClick(cat)}
                   aria-expanded={isOpen}
                   aria-label={`Open ${cat}`}
                   tabIndex={isOpen ? -1 : 0}
@@ -143,7 +161,10 @@ export function ServiceMenu() {
                     isOpen ? "opacity-100 delay-500" : "opacity-0 pointer-events-none"
                   }`}
                 >
-                  <h3 className="serif-heading text-4xl md:text-6xl leading-none tracking-tight lg:min-w-[520px]">
+                  <h3
+                    onClick={() => handleHeaderClick(cat)}
+                    className="serif-heading text-4xl md:text-6xl leading-none tracking-tight lg:min-w-[520px] cursor-pointer lg:cursor-default"
+                  >
                     {cat}
                   </h3>
 
