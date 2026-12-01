@@ -68,14 +68,24 @@ export function BrandStandards() {
 
           {/* Mobile-only image collage positioned between intro copy and highlights */}
           <div className="lg:hidden relative h-[360px] sm:h-[440px]">
-            <div
-              className="wipe absolute right-0 top-0 w-[68%] h-[82%] bg-cover bg-center shadow-lg"
-              style={{ backgroundImage: "url('/images/services/hair-balayage.webp')" }}
-            />
-            <div
-              className="wipe absolute left-0 bottom-0 w-[46%] h-[44%] bg-cover bg-center border-[8px] border-[#FAF7F2] shadow-2xl"
-              style={{ backgroundImage: "url('/images/services/facial-glow.webp')" }}
-            />
+            <div className="wipe absolute right-0 top-0 w-[68%] h-[82%] shadow-lg overflow-hidden">
+              <Image
+                src="/images/services/hair-balayage.webp"
+                alt="Bespoke balayage hair styling at Lumina"
+                fill
+                sizes="68vw"
+                className="object-cover object-center"
+              />
+            </div>
+            <div className="wipe absolute left-0 bottom-0 w-[46%] h-[44%] border-[8px] border-[#FAF7F2] shadow-2xl overflow-hidden">
+              <Image
+                src="/images/services/facial-glow.webp"
+                alt="Luxury facial glow therapy at Lumina"
+                fill
+                sizes="46vw"
+                className="object-cover object-center"
+              />
+            </div>
           </div>
 
           <ul className="font-sans text-sm text-[#1E1B18] max-w-md divide-y divide-[#B88A68]/25 border-y border-[#B88A68]/25">
@@ -112,14 +122,24 @@ export function BrandStandards() {
         </div>
 
         <div className="hidden lg:block lg:col-span-7 relative h-[560px] md:h-[720px]">
-          <div
-            className="wipe absolute right-0 top-0 w-[68%] h-[82%] bg-cover bg-center shadow-lg"
-            style={{ backgroundImage: "url('/images/services/hair-balayage.webp')" }}
-          />
-          <div
-            className="wipe absolute left-0 bottom-0 w-[46%] h-[44%] bg-cover bg-center border-[10px] border-[#FAF7F2] shadow-2xl"
-            style={{ backgroundImage: "url('/images/services/facial-glow.webp')" }}
-          />
+          <div className="wipe absolute right-0 top-0 w-[68%] h-[82%] shadow-lg overflow-hidden">
+            <Image
+              src="/images/services/hair-balayage.webp"
+              alt="Bespoke balayage hair styling at Lumina"
+              fill
+              sizes="(min-width: 1024px) 40vw, 68vw"
+              className="object-cover object-center"
+            />
+          </div>
+          <div className="wipe absolute left-0 bottom-0 w-[46%] h-[44%] border-[10px] border-[#FAF7F2] shadow-2xl overflow-hidden">
+            <Image
+              src="/images/services/facial-glow.webp"
+              alt="Luxury facial glow therapy at Lumina"
+              fill
+              sizes="(min-width: 1024px) 27vw, 46vw"
+              className="object-cover object-center"
+            />
+          </div>
         </div>
       </div>
     </section>

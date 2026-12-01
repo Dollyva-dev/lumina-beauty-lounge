@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Plus } from "lucide-react";
@@ -67,10 +68,17 @@ export function Hero() {
       className="relative h-[100svh] min-h-[640px] overflow-hidden bg-[#1E1B18] text-[#FAF7F2]"
     >
       {/* Bright photo */}
-      <div
-        className="hero-bg absolute inset-x-0 -top-[5%] h-[110%] bg-cover bg-center"
-        style={{ backgroundImage: "url('/images/hero/lounge-hero.webp')" }}
-      />
+      <div className="hero-bg absolute inset-x-0 -top-[5%] h-[110%]">
+        <Image
+          src="/images/hero/lounge-hero.webp"
+          alt="Lumina Beauty Lounge interior in Colombo"
+          fill
+          sizes="100vw"
+          loading="eager"
+          fetchPriority="high"
+          className="object-cover object-center"
+        />
+      </div>
 
       {/* Editorial shade rising from the bottom + soft bottom-left vignette for text legibility */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[65%] bg-gradient-to-t from-[#1E1B18]/92 via-[#1E1B18]/55 to-transparent" />

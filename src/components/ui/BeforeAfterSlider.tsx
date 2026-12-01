@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
+import Image from "next/image";
 
 interface BeforeAfterSliderProps {
   beforeImage: string;
@@ -65,9 +66,13 @@ export function BeforeAfterSlider({
       className={`relative select-none touch-none overflow-hidden rounded-2xl cursor-ew-resize ${className}`}
     >
       {/* After image (Background) */}
-      <div
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url('${afterImage}')` }}
+      <Image
+        src={afterImage}
+        alt={afterLabel}
+        fill
+        sizes="100vw"
+        draggable={false}
+        className="object-cover object-center pointer-events-none"
       />
       <span className="absolute top-4 right-4 z-10 bg-[#1E1B18]/70 backdrop-blur-sm text-[#FAF7F2] text-[10px] uppercase tracking-widest px-3 py-1 rounded-full font-sans">
         {afterLabel}
@@ -75,12 +80,20 @@ export function BeforeAfterSlider({
 
       {/* Before image (Clipped foreground) */}
       <div
-        className="absolute inset-0 bg-cover bg-center"
+        className="absolute inset-0 pointer-events-none"
         style={{
-          backgroundImage: `url('${beforeImage}')`,
           clipPath: `inset(0 ${100 - sliderPosition}% 0 0)`,
         }}
-      />
+      >
+        <Image
+          src={beforeImage}
+          alt={beforeLabel}
+          fill
+          sizes="100vw"
+          draggable={false}
+          className="object-cover object-center pointer-events-none"
+        />
+      </div>
       <span className="absolute top-4 left-4 z-10 bg-[#1E1B18]/70 backdrop-blur-sm text-[#FAF7F2] text-[10px] uppercase tracking-widest px-3 py-1 rounded-full font-sans">
         {beforeLabel}
       </span>

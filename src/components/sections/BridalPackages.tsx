@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Plus } from "lucide-react";
@@ -122,12 +123,19 @@ export function BridalPackages() {
             ref={(el) => {
               imageRefs.current[i] = el;
             }}
-            className="absolute inset-0 bg-cover bg-center"
+            className="absolute inset-0"
             style={{
-              backgroundImage: `url('${TIER_IMAGES[p.id]}')`,
               zIndex: i === active ? 2 : i === prev ? 1 : 0,
             }}
-          />
+          >
+            <Image
+              src={TIER_IMAGES[p.id]}
+              alt=""
+              fill
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          </div>
         ))}
         <div className="absolute inset-0 z-[3] bg-gradient-to-b from-[#1E1B18]/55 via-[#1E1B18]/35 to-[#1E1B18]/90" />
       </div>

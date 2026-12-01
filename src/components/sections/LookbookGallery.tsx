@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { galleryItems, transformationPair } from "@/data/gallery";
@@ -118,9 +119,12 @@ export function LookbookGallery() {
         className="group block w-full text-left cursor-pointer"
       >
         <div className={`relative overflow-hidden bg-[#F1EBE1] ${uniform ? "aspect-[4/5]" : ASPECTS[idx % ASPECTS.length]}`}>
-          <div
-            className="absolute inset-0 bg-cover bg-center saturate-[0.8] transition-all duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:saturate-100"
-            style={{ backgroundImage: `url('${item.src}')` }}
+          <Image
+            src={item.src}
+            alt={item.alt}
+            fill
+            sizes="(max-width: 1024px) 50vw, 33vw"
+            className="object-cover object-center saturate-[0.8] transition-all duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:saturate-100"
           />
         </div>
         <figcaption className="mt-3 flex justify-between gap-4 font-sans text-xs">
